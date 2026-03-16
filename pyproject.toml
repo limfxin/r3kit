@@ -31,6 +31,7 @@ dependencies = [
   "pynput",
   "tqdm",
   "rich",
+  "loguru",
   "typed-argument-parser"
 ]
 
