@@ -1,6 +1,5 @@
 import os
 from typing import List, Tuple
-from rich import print
 from tap import Tap
 import numpy as np
 import cv2
@@ -12,6 +11,7 @@ from r3kit.algos.calib.handeye import HandEyeCalibor
 from r3kit.utils.vis import Sequence2DVisualizer, Sequence3DVisualizer
 from r3kit.utils.transformation import transform_pc, transform_dir
 from r3kit.utils.transformation import delta_xyz, delta_dir
+from r3kit.utils.log import print, logger
 
 class ArgumentParser(Tap):
     encoder_id: str = '/dev/ttyUSB0'
@@ -58,7 +58,7 @@ def joint_mapping(angles:np.ndarray, middles:np.ndarray=np.array([77.08, 318.34,
 
 def main(args:ArgumentParser):
     exist_data = os.path.exists(args.save_path)
-    print(f"Exist data: {exist_data}")
+    logger.info(f"Exist data: {exist_data}")
 
     # initialize devices
     if not exist_data:
@@ -82,7 +82,7 @@ def main(args:ArgumentParser):
     # loop
     i = 0
     while True:
-        print(f"{i}th")
+        logger.info(f"{i}th")
 
         # get data
         if not exist_data:

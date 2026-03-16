@@ -4,6 +4,7 @@ from tap import Tap
 
 from r3kit.devices.encoder.pdcd.angler import Angler
 from r3kit.devices.camera.realsense.general import RealSenseCamera
+from r3kit.utils.log import print, logger
 
 class ArgumentParser(Tap):
     encoder_id: str = '/dev/ttyUSB0'
@@ -51,7 +52,7 @@ def main(args:ArgumentParser):
         # pause
         for device in devices:
             device.collect_streaming(collect=False)
-        print("Collection stopped, saving data...")
+        logger.info("Collection stopped, saving data...")
 
         # save
         for device in devices:

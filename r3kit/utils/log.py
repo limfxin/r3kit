@@ -1,13 +1,12 @@
-"""
-Unified logging configuration using loguru.
-Compatible with both Windows (No rotation) and Ubuntu (With rotation).
-"""
-
 from __future__ import annotations
 import sys
 from pathlib import Path
+from typing import Dict, List
+import time
+from contextlib import contextmanager
 import loguru
 from loguru import logger
+from rich import print
 
 
 def setup_logger() -> loguru.Logger:
@@ -90,8 +89,37 @@ def setup_logger() -> loguru.Logger:
     
     return logger
 
-# Initialize logger
 setup_logger()
 
-# Export logger
-__all__ = ["logger"]
+
+@contextmanager
+def timed(section:str, time_dict:Dict[str, List[float]]):
+    """Context manager for timing code sections.
+
+    Args:
+        section: Name of the section being timed
+        time_dict: Dictionary to store timing results
+    """
+    start = time.perf_counter()
+    yield
+    elapsed = time.perf_counter() - start
+    if section not in time_dict:
+        time_dict[section] = [elapsed]
+    else:
+        time_dict[section].append(elapsed)
+
+
+__all__ = ["print", "logger", "timed"]
+
+
+if __name__ == "__main__":
+    time_dict = {}
+    for _ in range(10):
+        logger.debug("before")
+        with timed("pre", time_dict):
+            time.sleep(0.1) # do something here
+        logger.warning("middle")
+        with timed("post", time_dict):
+            time.sleep(0.1) # do something here
+        logger.error(f"after")
+    print(time_dict)

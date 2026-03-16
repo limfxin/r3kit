@@ -2,7 +2,6 @@ import os
 from typing import Tuple, List
 import json
 import time
-from rich import print
 from tap import Tap
 import numpy as np
 
@@ -12,6 +11,7 @@ from r3kit.devices.camera.realsense.general import RealSenseCamera
 from r3kit.utils.buffer import ObsBuffer, ActBuffer
 from r3kit.utils.vis import SequenceKeyboardListener
 from r3kit.utils.vis import Sequence3DVisualizer, Sequence2DVisualizer, Sequence1DVisualizer
+from r3kit.utils.log import print, logger
 
 class ArgumentParser(Tap):
     robot_id: str = 'Rizon4s-063231'
@@ -68,7 +68,7 @@ def main(args:ArgumentParser):
         json.dump(obs_dict, f, indent=4)
     with open(os.path.join(args.meta_path, 'act_dict.json'), 'w') as f:
         json.dump(act_dict, f, indent=4)
-    print("=========> Initialized")
+    logger.info("=========> Initialized")
     
     # rollout
     if args.num_steps < 0:
@@ -110,7 +110,7 @@ def main(args:ArgumentParser):
             act_buffer.setf(False)
             obs_buffer.add1(o)
             obs_buffer.setf(True)
-            print(f"=========> Add obs {step_idx}")
+            logger.info(f"=========> Add obs {step_idx}")
         
         # get act
         while not act_buffer.getf():
@@ -123,7 +123,7 @@ def main(args:ArgumentParser):
         else:
             raise NotImplementedError
         width = a['width'][0]
-        print(f"=========> Get act {step_idx}")
+        logger.info(f"=========> Get act {step_idx}")
         # visualize
         if args.vis:
             visualizer1d.update_item('width_a', item=np.array([width], dtype=np.float32))

@@ -1,11 +1,11 @@
 import os
 import json
 import time
-from rich import print
 from tap import Tap
 import torch
 
 from r3kit.utils.buffer import ObsBuffer, ActBuffer
+from r3kit.utils.log import print, logger
 
 from policy import Policy, preprocess_obs, postprocess_act
 
@@ -33,7 +33,7 @@ def main(args:ArgumentParser):
         act_dict = json.load(f)
     obs_buffer = ObsBuffer(num_obs=args.num_obs, obs_dict=obs_dict, create=False)
     act_buffer = ActBuffer(num_act=args.num_actions, act_dict=act_dict, create=False)
-    print("=========> Initialized")
+    logger.info("=========> Initialized")
 
     # rollout
     idx = 0
@@ -47,7 +47,7 @@ def main(args:ArgumentParser):
             if len(o) < args.num_obs:
                 o = [o[0]] * (args.num_obs - len(o)) + o
             obs_buffer.setf(False)
-            print(f"=========> Get obs {idx}")
+            logger.info(f"=========> Get obs {idx}")
 
             # preprocess obs
             o = preprocess_obs(o)
@@ -61,7 +61,7 @@ def main(args:ArgumentParser):
             # set act
             act_buffer.addn(a)
             act_buffer.setf(True)
-            print(f"=========> Add act {idx}")
+            logger.info(f"=========> Add act {idx}")
             idx += 1
 
 
