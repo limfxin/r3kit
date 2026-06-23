@@ -55,6 +55,7 @@ xense = [
 ]
 flexiv = [
   "flexivrdk",
+  "flexivtdk",
   "spdlog",
 ]
 franka = [
